@@ -1,0 +1,42 @@
+{
+  "app_configuration": {
+    "app_name": "recontactical by ae.ltd",
+    "description": "Advanced OSINT Contact Discovery Platform - Secure social login integration for enhanced user authentication and profile data access.",
+    "privacy_policy_url": "http://localhost/privacy",
+    "website_url": "http://localhost",
+    "logo_url": "",
+    "company_page": ""
+  },
+  "oauth_settings": {
+    "redirect_urls": [
+      "http://localhost/api/v1/auth/oauth/linkedin/callback",
+      "http://localhost:3000/auth/linkedin/callback",
+      "http://localhost:8000/auth/linkedin/callback"
+    ],
+    "scopes": [
+      "openid",
+      "profile", 
+      "email"
+    ],
+    "products": [
+      "Sign In with LinkedIn using OpenID Connect"
+    ]
+  },
+  "endpoints": {
+    "authorization_url": "https://www.linkedin.com/oauth/v2/authorization",
+    "token_url": "https://www.linkedin.com/oauth/v2/accessToken",
+    "userinfo_url": "https://api.linkedin.com/v2/userinfo",
+    "revoke_url": "https://www.linkedin.com/oauth/v2/revoke"
+  },
+  "developer_portal": {
+    "main_url": "https://www.linkedin.com/developers/",
+    "apps_url": "https://www.linkedin.com/developers/apps",
+    "create_app_url": "https://www.linkedin.com/developers/apps/new"
+  },
+  "environment_variables": {
+    "LINKEDIN_CLIENT_ID": "[TO_BE_FILLED]",
+    "LINKEDIN_CLIENT_SECRET": "[TO_BE_FILLED]",
+    "LINKEDIN_CALLBACK_URL": "http://localhost/api/v1/auth/oauth/linkedin/callback"
+  },
+  "test_authorization_url_template": "https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id={CLIENT_ID}&redirect_uri={CALLBACK_URL}&scope=openid%20profile%20email&state={STATE}"
+}

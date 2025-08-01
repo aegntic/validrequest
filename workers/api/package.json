@@ -1,0 +1,21 @@
+{
+  "name": "recontact-api",
+  "version": "1.0.0",
+  "description": "reconTACT API - Cloudflare Workers",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail",
+    "create-kv": "wrangler kv:namespace create CACHE && wrangler kv:namespace create RATE_LIMITS"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0",
+    "itty-router": "^4.0.23"
+  },
+  "devDependencies": {
+    "wrangler": "^3.22.0"
+  },
+  "author": "ae.ltd",
+  "license": "MIT"
+}

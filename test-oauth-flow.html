@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>reCONTACT OAuth Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #1a1a1a;
+            color: white;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            background-color: #2a2a2a;
+        }
+        .success { color: #4ade80; }
+        .error { color: #ef4444; }
+        .info { color: #3b82f6; }
+        button {
+            background-color: #6366f1;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #4f46e5;
+        }
+        .oauth-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>reCONTACT OAuth Integration Test</h1>
+    
+    <div class="test-section">
+        <h2>1. Frontend Accessibility Test</h2>
+        <p id="frontend-status">Testing...</p>
+        <button onclick="testFrontend()">Test Frontend</button>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Backend API Connectivity Test</h2>
+        <p id="backend-status">Testing...</p>
+        <button onclick="testBackend()">Test Backend API</button>
+    </div>
+
+    <div class="test-section">
+        <h2>3. OAuth Providers Configuration Test</h2>
+        <p id="oauth-config-status">Testing...</p>
+        <button onclick="testOAuthConfig()">Test OAuth Config</button>
+    </div>
+
+    <div class="test-section">
+        <h2>4. Supabase OAuth Integration Test</h2>
+        <p id="supabase-status">Testing...</p>
+        <div>
+            <button class="oauth-button" onclick="testSupabaseOAuth('google')">
+                🔗 Test Google OAuth
+            </button>
+            <button class="oauth-button" onclick="testSupabaseOAuth('github')">
+                🔗 Test GitHub OAuth
+            </button>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>5. Authentication State Test</h2>
+        <p id="auth-status">Not tested</p>
+        <button onclick="testAuthState()">Check Auth State</button>
+        <button onclick="clearAuthState()">Clear Auth</button>
+    </div>
+
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script>
+        // Initialize Supabase client (same as frontend)
+        const supabaseUrl = 'https://ydzspkchmpfmyofrgwqz.supabase.co';
+        const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlkenNwa2NobXBmbXlvZnJnd3F6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM2OTM2MDIsImV4cCI6MjA2OTI2OTYwMn0.6iwyyPaykqDu90ZnHdPWDR62bGyyfvjd1gS1lW8Hu_E';
+        
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseAnonKey, {
+            auth: {
+                autoRefreshToken: true,
+                persistSession: true,
+                detectSessionInUrl: true,
+                flowType: 'pkce'
+            }
+        });
+
+        async function testFrontend() {
+            const statusEl = document.getElementById('frontend-status');
+            try {
+                const response = await fetch('http://localhost/');
+                if (response.ok) {
+                    statusEl.innerHTML = '<span class="success">✓ Frontend accessible at http://localhost</span>';
+                } else {
+                    statusEl.innerHTML = '<span class="error">✗ Frontend returned status: ' + response.status + '</span>';
+                }
+            } catch (error) {
+                statusEl.innerHTML = '<span class="error">✗ Frontend not accessible: ' + error.message + '</span>';
+            }
+        }
+
+        async function testBackend() {
+            const statusEl = document.getElementById('backend-status');
+            try {
+                const response = await fetch('http://localhost/api/v1/health');
+                if (response.ok) {
+                    const data = await response.json();
+                    statusEl.innerHTML = '<span class="success">✓ Backend API accessible</span><br><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                } else {
+                    statusEl.innerHTML = '<span class="error">✗ Backend API returned status: ' + response.status + '</span>';
+                }
+            } catch (error) {
+                statusEl.innerHTML = '<span class="error">✗ Backend API not accessible: ' + error.message + '</span>';
+            }
+        }
+
+        async function testOAuthConfig() {
+            const statusEl = document.getElementById('oauth-config-status');
+            try {
+                // Test both OAuth endpoints
+                const [supabaseResponse, regularResponse] = await Promise.all([
+                    fetch('http://localhost/api/v1/supabase/oauth/providers').catch(() => null),
+                    fetch('http://localhost/api/v1/auth/oauth/providers').catch(() => null)
+                ]);
+
+                let result = '';
+                
+                if (supabaseResponse && supabaseResponse.ok) {
+                    const data = await supabaseResponse.json();
+                    result += '<span class="success">✓ Supabase OAuth endpoints available</span><br>';
+                    result += '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                } else {
+                    result += '<span class="error">✗ Supabase OAuth endpoints not available</span><br>';
+                }
+                
+                if (regularResponse && regularResponse.ok) {
+                    const data = await regularResponse.json();
+                    result += '<span class="success">✓ Regular OAuth endpoints available</span><br>';
+                    result += '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                } else {
+                    result += '<span class="error">✗ Regular OAuth endpoints not available</span><br>';
+                }
+
+                statusEl.innerHTML = result;
+            } catch (error) {
+                statusEl.innerHTML = '<span class="error">✗ OAuth config test failed: ' + error.message + '</span>';
+            }
+        }
+
+        async function testSupabaseOAuth(provider) {
+            const statusEl = document.getElementById('supabase-status');
+            try {
+                statusEl.innerHTML = '<span class="info">🔄 Initiating ' + provider + ' OAuth flow...</span>';
+                
+                const { data, error } = await supabase.auth.signInWithOAuth({
+                    provider: provider,
+                    options: {
+                        redirectTo: `${window.location.origin}/auth/callback`,
+                        queryParams: {
+                            access_type: 'offline',
+                            prompt: 'consent',
+                        },
+                    },
+                });
+
+                if (error) {
+                    throw error;
+                }
+
+                statusEl.innerHTML = '<span class="info">🔄 Redirecting to ' + provider + ' for authentication...</span>';
+                // The redirect will happen automatically
+            } catch (error) {
+                statusEl.innerHTML = '<span class="error">✗ ' + provider + ' OAuth failed: ' + error.message + '</span>';
+            }
+        }
+
+        async function testAuthState() {
+            const statusEl = document.getElementById('auth-status');
+            try {
+                const { data: { session }, error } = await supabase.auth.getSession();
+                
+                if (error) {
+                    throw error;
+                }
+
+                if (session) {
+                    statusEl.innerHTML = '<span class="success">✓ User authenticated</span><br>' +
+                                       '<strong>User:</strong> ' + (session.user.email || 'Unknown') + '<br>' +
+                                       '<strong>Provider:</strong> ' + (session.user.app_metadata.provider || 'email') + '<br>' +
+                                       '<strong>Expires:</strong> ' + new Date(session.expires_at * 1000).toLocaleString();
+                } else {
+                    statusEl.innerHTML = '<span class="info">ℹ No active session found</span>';
+                }
+            } catch (error) {
+                statusEl.innerHTML = '<span class="error">✗ Auth state check failed: ' + error.message + '</span>';
+            }
+        }
+
+        async function clearAuthState() {
+            const statusEl = document.getElementById('auth-status');
+            try {
+                const { error } = await supabase.auth.signOut();
+                if (error) throw error;
+                statusEl.innerHTML = '<span class="success">✓ Authentication cleared</span>';
+            } catch (error) {
+                statusEl.innerHTML = '<span class="error">✗ Failed to clear auth: ' + error.message + '</span>';
+            }
+        }
+
+        // Auto-test basic connectivity on page load
+        window.addEventListener('load', () => {
+            testFrontend();
+            testBackend();
+            testOAuthConfig();
+        });
+
+        // Listen for auth state changes
+        supabase.auth.onAuthStateChange((event, session) => {
+            console.log('Auth state changed:', event, session);
+            if (event === 'SIGNED_IN') {
+                document.getElementById('supabase-status').innerHTML = 
+                    '<span class="success">✓ OAuth login successful!</span><br>' +
+                    'User: ' + (session.user.email || 'Unknown') + '<br>' +
+                    'Provider: ' + (session.user.app_metadata.provider || 'email');
+            }
+        });
+
+        // Handle OAuth callback
+        if (window.location.hash.includes('access_token') || window.location.search.includes('code=')) {
+            document.getElementById('supabase-status').innerHTML = 
+                '<span class="info">🔄 Processing OAuth callback...</span>';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+# Security configuration for VALID REQUEST
+# Google Cloud Armor and security policies
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: security-config
+data:
+  security-policy.yaml: |
+    # Cloud Armor Security Policy
+    name: "validrequest-security-policy"
+    description: "Security policy for VALID REQUEST platform"
+    
+    rules:
+      - priority: 1000
+        description: "Rate limiting rule"
+        match:
+          versionedExpr: SRC_IPS_V1
+          config:
+            srcIpRanges: ["*"]
+        action: "rate_based_ban"
+        rateLimitOptions:
+          conformAction: "allow"
+          exceedAction: "deny(429)"
+          enforceOnKey: "IP"
+          rateLimitThreshold:
+            count: 100
+            intervalSec: 60
+            
+      - priority: 2000  
+        description: "Block malicious IPs"
+        match:
+          versionedExpr: SRC_IPS_V1
+          config:
+            srcIpRanges: 
+              - "0.0.0.0/0"  # Default allow all, customize as needed
+        action: "allow"
+
+  ssl-policy.yaml: |
+    # SSL Policy for enhanced security
+    name: "validrequest-ssl-policy"
+    profile: "RESTRICTED"
+    minTlsVersion: "TLS_1_2"
+    enabledFeatures:
+      - "TLS_RSA_WITH_AES_128_GCM_SHA256"
+      - "TLS_RSA_WITH_AES_256_GCM_SHA384"
+      - "TLS_RSA_WITH_AES_128_CBC_SHA"
+      - "TLS_RSA_WITH_AES_256_CBC_SHA"

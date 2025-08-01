@@ -1,0 +1,8 @@
+name = "recontact-api"
+main = "src/index.js"
+compatibility_date = "2024-01-01"
+account_id = "548a933e3812ca9cd840b787ca7e1eb1"
+
+[vars]
+ENVIRONMENT = "production"
+SUPABASE_URL = "https://giuyocjmgwzfbkammehu.supabase.co"

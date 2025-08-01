@@ -1,0 +1,37 @@
+# Google Cloud Monitoring for VALID REQUEST
+# Essential monitoring configuration
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: monitoring-config
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+    scrape_configs:
+      - job_name: 'validrequest'
+        static_configs:
+          - targets: ['validrequest:8080']
+        metrics_path: '/metrics'
+        scrape_interval: 30s
+
+  alerts.yml: |
+    groups:
+      - name: validrequest.rules
+        rules:
+          - alert: ServiceDown
+            expr: up{job="validrequest"} == 0
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: "VALID REQUEST service is down"
+              
+          - alert: HighResponseTime
+            expr: http_request_duration_seconds{quantile="0.95"} > 5
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: "High response time detected"

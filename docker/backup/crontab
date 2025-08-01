@@ -1,0 +1,17 @@
+# VALID REQUEST Backup Crontab
+# Automated backup schedule for production deployment
+
+# Run daily backup at 2:00 AM
+0 2 * * * /opt/backup/scripts/backup.sh
+
+# Run weekly full backup on Sundays at 1:00 AM
+0 1 * * 0 /opt/backup/scripts/backup.sh --full
+
+# Health check every 5 minutes
+*/5 * * * * /opt/backup/scripts/health-check.sh
+
+# Log rotation daily at 3:00 AM
+0 3 * * * /opt/backup/scripts/rotate-logs.sh
+
+# Backup verification on Mondays at 4:00 AM
+0 4 * * 1 /opt/backup/scripts/verify-backups.sh

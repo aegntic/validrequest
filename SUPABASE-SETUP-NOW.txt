@@ -1,0 +1,15 @@
+
+    SUPABASE SETUP - DO THIS NOW:
+    
+    1. Open https://supabase.com/dashboard
+    2. Select your project
+    3. Go to SQL Editor
+    4. Click "New Query"
+    5. Paste the schema from: /home/tabs/Documents/reCONTACT/supabase/schema.sql
+    6. Click "Run"
+    7. DONE!
+    
+    Your Supabase credentials:
+    - URL: https://giuyocjmgwzfbkammehu.supabase.co
+    - ANON KEY: (get from project settings)
+    

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auth Debug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #1a1a1a; color: #fff; }
+        .test { margin: 20px 0; padding: 15px; border: 1px solid #333; background: #2a2a2a; }
+        pre { background: #000; padding: 10px; overflow: auto; }
+        .success { color: #4caf50; }
+        .error { color: #f44336; }
+    </style>
+</head>
+<body>
+    <h1>Auth Debug Test</h1>
+    
+    <div class="test">
+        <h2>Environment Check</h2>
+        <pre id="env-check"></pre>
+    </div>
+    
+    <div class="test">
+        <h2>Registration Test</h2>
+        <button onclick="testRegistration()">Test Registration</button>
+        <pre id="registration-result"></pre>
+    </div>
+    
+    <script>
+        // Check what API_URL would be
+        const API_URL = 'http://localhost/api';  // Mimicking REACT_APP_API_URL
+        
+        document.getElementById('env-check').textContent = `
+API_URL from env: ${API_URL}
+Registration URL would be: ${API_URL}/api/v1/auth/register
+Login URL would be: ${API_URL}/api/v1/auth/login
+
+Issue: Double /api in the URL!
+Correct URL should be: http://localhost/api/v1/auth/register
+`;
+        
+        async function testRegistration() {
+            const resultDiv = document.getElementById('registration-result');
+            resultDiv.textContent = 'Testing...';
+            
+            const testData = {
+                email: 'test' + Date.now() + '@example.com',
+                username: 'testuser' + Date.now(),
+                password: 'testpass123',
+                full_name: 'Test User'
+            };
+            
+            try {
+                // Test with the problematic URL (what the frontend is doing)
+                const badUrl = `${API_URL}/api/v1/auth/register`;
+                resultDiv.textContent += `\n\nTesting with frontend URL: ${badUrl}\n`;
+                
+                try {
+                    const response1 = await fetch(badUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(testData)
+                    });
+                    resultDiv.textContent += `Response: ${response1.status} ${response1.statusText}\n`;
+                    if (!response1.ok) {
+                        const text = await response1.text();
+                        resultDiv.textContent += `Body: ${text}\n`;
+                    }
+                } catch (e) {
+                    resultDiv.textContent += `Error: ${e.message}\n`;
+                }
+                
+                // Test with the correct URL
+                const correctUrl = 'http://localhost/api/v1/auth/register';
+                resultDiv.textContent += `\n\nTesting with correct URL: ${correctUrl}\n`;
+                
+                const response2 = await fetch(correctUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(testData)
+                });
+                resultDiv.textContent += `Response: ${response2.status} ${response2.statusText}\n`;
+                
+                if (response2.ok) {
+                    const data = await response2.json();
+                    resultDiv.textContent += `Success! User created: ${JSON.stringify(data, null, 2)}\n`;
+                    resultDiv.className = 'success';
+                } else {
+                    const errorText = await response2.text();
+                    resultDiv.textContent += `Error: ${errorText}\n`;
+                    resultDiv.className = 'error';
+                }
+                
+            } catch (error) {
+                resultDiv.textContent += `\nError: ${error.message}`;
+                resultDiv.className = 'error';
+            }
+        }
+    </script>
+</body>
+</html>
