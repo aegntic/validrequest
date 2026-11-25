@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/cover-16x9.jpg" alt="validrequest — OSINT Contact Discovery Platform" width="100%" />
+</p>
+
 # VALID REQUEST
 ### reCONTACT // reCONNECT
 **Advanced OSINT Contact Discovery Platform by ae.ltd**
